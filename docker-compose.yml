@@ -23,7 +23,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-alchemise}:${POSTGRES_PASSWORD:-alchemise_dev}@db:5432/${POSTGRES_DB:-alchemise_db}
+     DATABASE_URL: postgresql+psycopg2://alchemise:alchemise_dev@db:5432/alchemise_db
     ports:
       - "8000:8000"
     volumes:
