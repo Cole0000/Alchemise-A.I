@@ -17,3 +17,11 @@ class PantryItemResponse(PantryItemCreate):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+class PantryItemUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    quantity_oz: Optional[Decimal] = Field(
+        default=None, gt=0, max_digits=10, decimal_places=2
+    )
+    category: Optional[str] = Field(default=None, max_length=60)
+    expires_at: Optional[datetime] = None

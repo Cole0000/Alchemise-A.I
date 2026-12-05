@@ -54,3 +54,39 @@ def get_pantry_item(item_id: int, db: Session = Depends(get_db)):
     if not db_item:
         raise HTTPException(status_code=404, detail="Pantry item not found")
     return db_item
+
+@app.patch("/pantry/{item_id}", response_model=schemas.PantryItemResponse)
+def update_pantry_item(
+    item_id: int,
+    item: schemas.PantryItemUpdate,
+    db: Session = Depends(get_db),
+):
+    db_item = (
+        db.query(models.PantryItem)
+        .filter(models.PantryItem.id == item_id)
+        .first()
+    )
+    if not db_item:
+        raise HTTPException(status_code=404, detail="Pantry item not found")
+
+    for field, value in item.model_dump(exclude_unset=True).items():
+        setattr(db_item, field, value)
+
+    db.commit()
+    db.refresh(db_item)
+    return db_item
+
+
+@app.delete("/pantry/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_pantry_item(item_id: int, db: Session = Depends(get_db)):
+    db_item = (
+        db.query(models.PantryItem)
+        .filter(models.PantryItem.id == item_id)
+        .first()
+    )
+    if not db_item:
+        raise HTTPException(status_code=404, detail="Pantry item not found")
+
+    db.delete(db_item)
+    db.commit()
+    return None
